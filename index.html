@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Steven's Smart Tip Calculator | 小费计算器</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #0f172a 60%, #020617 100%);
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-light: rgba(99, 102, 241, 0.15);
+      --accent: #a855f7;
+      --accent-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --input-bg: rgba(15, 23, 42, 0.6);
+      --input-border: rgba(255, 255, 255, 0.12);
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 16px;
+      overflow-x: hidden;
+    }
+
+    .background-blobs {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.25;
+      animation: float 18s ease-in-out infinite alternate;
+    }
+
+    .blob-1 {
+      top: -10%;
+      left: -10%;
+      width: 500px;
+      height: 500px;
+      background: #4f46e5;
+    }
+
+    .blob-2 {
+      bottom: -10%;
+      right: -10%;
+      width: 600px;
+      height: 600px;
+      background: #c084fc;
+      animation-delay: -5s;
+    }
+
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(60px, 40px) scale(1.1); }
+      100% { transform: translate(-40px, 80px) scale(0.95); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: var(--primary-light);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: #c7d2fe;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      backdrop-filter: blur(8px);
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .calculator-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+    }
+
+    @media (max-width: 768px) {
+      .calculator-card {
+        grid-template-columns: 1fr;
+        padding: 24px;
+      }
+      .header h1 { font-size: 1.8rem; }
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+    }
+
+    .input-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 16px;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    .custom-input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 12px;
+      padding: 14px 16px 14px 36px;
+      color: var(--text-main);
+      font-size: 1.1rem;
+      font-weight: 600;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .custom-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    /* Tip Selection Tabs */
+    .tip-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid var(--input-border);
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 10px 14px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-gradient);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    .tip-preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .preset-btn {
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .preset-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+    }
+
+    /* Split Bill Controls */
+    .split-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+
+    .counter-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: var(--text-main);
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .counter-btn:hover {
+      background: var(--primary);
+    }
+
+    .split-value {
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    /* Right Panel - Results Display */
+    .results-panel {
+      background: rgba(15, 23, 42, 0.7);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+    }
+
+    .result-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .result-label {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .result-sublabel {
+      font-size: 0.75rem;
+      color: #64748b;
+      display: block;
+    }
+
+    .result-amount {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .total-box {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(168, 85, 247, 0.15) 100%);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 12px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .total-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #c7d2fe;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .total-amount {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2.6rem;
+      font-weight: 800;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.2;
+    }
+
+    .per-person-tag {
+      margin-top: 6px;
+      font-size: 0.85rem;
+      color: #a7f3d0;
+      font-weight: 600;
+    }
+
+    .calc-btn {
+      width: 100%;
+      background: var(--accent-gradient);
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.5);
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .calc-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 30px -5px rgba(168, 85, 247, 0.6);
+    }
+
+    .calc-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Explanation Box for Steven's Magic Algorithm */
+    .magic-info {
+      background: rgba(168, 85, 247, 0.1);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 24px;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+
+    .magic-info h4 {
+      color: #c084fc;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-list {
+      margin-top: 8px;
+      padding-left: 20px;
+    }
+
+    .step-list li {
+      margin-bottom: 4px;
+    }
+
+    .highlight-code {
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #38bdf8;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #10b981;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="background-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+
+  <div class="container">
+    <div class="header">
+      <div class="badge">
+        <span>✨ Powered by Steven's Magic Algorithm</span>
+      </div>
+      <h1>智能小费计算器</h1>
+      <p>自动计算最佳小费，支持 Steven 魔法校验和与按人分摊</p>
+    </div>
+
+    <div class="calculator-card">
+      <!-- Left Panel: Controls & Inputs -->
+      <div class="inputs-panel">
+        <div class="section-title">
+          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 002 2v14a2 2 0 002 2z"></path></svg>
+          输入账单数据
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="pretax">税前金额 (Pretax Amount)</label>
+          <div class="input-wrapper">
+            <span class="input-prefix">$</span>
+            <input type="number" step="0.01" id="pretax" class="custom-input" placeholder="123.45" value="123.45">
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="tax">税费 (Tax Amount)</label>
+          <div class="input-wrapper">
+            <span class="input-prefix">$</span>
+            <input type="number" step="0.01" id="tax" class="custom-input" placeholder="10.00" value="10.00">
+          </div>
+        </div>
+
+        <div class="section-title" style="margin-top: 24px;">
+          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          小费计算模式
+        </div>
+
+        <div class="tip-mode-tabs">
+          <button type="button" class="tab-btn active" id="tab-steven" onclick="setTipMode('steven')">
+            ✨ Steven 魔法模式
+          </button>
+          <button type="button" class="tab-btn" id="tab-standard" onclick="setTipMode('standard')">
+            📊 标准比例模式
+          </button>
+        </div>
+
+        <div id="standard-options" style="display: none;">
+          <label class="input-label">选择小费比例</label>
+          <div class="tip-preset-grid">
+            <button type="button" class="preset-btn" onclick="selectPreset(15)">15%</button>
+            <button type="button" class="preset-btn active" onclick="selectPreset(18)">18%</button>
+            <button type="button" class="preset-btn" onclick="selectPreset(20)">20%</button>
+            <button type="button" class="preset-btn" onclick="selectPreset(25)">25%</button>
+          </div>
+        </div>
+
+        <div class="input-group" style="margin-top: 16px;">
+          <label class="input-label">分摊人数 (Split Bill)</label>
+          <div class="split-controls">
+            <button type="button" class="counter-btn" onclick="updatePeople(-1)">-</button>
+            <span class="split-value"><span id="people-count">1</span> 人</span>
+            <button type="button" class="counter-btn" onclick="updatePeople(1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Results & Action -->
+      <div class="results-panel">
+        <div>
+          <div class="section-title">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            计算明细
+          </div>
+
+          <div class="result-row">
+            <div>
+              <span class="result-label">税前小计</span>
+              <span class="result-sublabel">Pretax Subtotal</span>
+            </div>
+            <div class="result-amount" id="display-pretax">$123.45</div>
+          </div>
+
+          <div class="result-row">
+            <div>
+              <span class="result-label">消费税</span>
+              <span class="result-sublabel">Tax Amount</span>
+            </div>
+            <div class="result-amount" id="display-tax">$10.00</div>
+          </div>
+
+          <div class="result-row">
+            <div>
+              <span class="result-label">小费金额</span>
+              <span class="result-sublabel" id="tip-rate-label">Steven 算法 (~15%)</span>
+            </div>
+            <div class="result-amount" id="tip" style="color: #a7f3d0;">$0.00</div>
+          </div>
+
+          <div class="total-box">
+            <div class="total-title">最终总支付金额 (Total)</div>
+            <div class="total-amount" id="total">$0.00</div>
+            <div class="per-person-tag" id="per-person-box" style="display: none;">
+              每人支付: <span id="per-person-amount">$0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="calc-btn" id="calc" onclick="onCalculateClick()">
+          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+          重新计算 / 复制账单结果
+        </button>
+      </div>
+    </div>
+
+    <!-- Explanatory card for Steven's algorithm -->
+    <div class="magic-info">
+      <h4>
+        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        关于 Steven 魔法小费算法 (Steven's Magic Tip Algorithm)
+      </h4>
+      <p>你的代码中独创的魔法计算逻辑如下：</p>
+      <ol class="step-list">
+        <li>首先计算基础标准金额: <span class="highlight-code">Base Total = 1.15 * Pretax + Tax</span></li>
+        <li>保留到小数点后一位 (向下取整): <span class="highlight-code">Magic Base = Math.floor(Base * 10) / 10</span></li>
+        <li>提取包含数字的总和，以其末位数作为美分数: <span class="highlight-code">Cents = (Sum of Digits) % 10</span></li>
+        <li>组合最终总额: <span class="highlight-code">Final Total = Magic Base + 0.01 * Cents</span></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已成功复制账单明细到剪贴板！</div>
+
+  <script>
+    // Steven's core algorithm preserved strictly from original code
+    function paymeal(pretax, tax) {
+      let total_amount = 1.15 * pretax + tax;
+      total_amount = total_amount * 100;
+      return Math.round(total_amount) / 100;
+    }
+
+    function steven_paymeal(pretax, tax) {
+      let normal_total_amount = paymeal(pretax, tax);
+      let magic_total_amount = normal_total_amount;
+      magic_total_amount = Math.floor(magic_total_amount * 10) / 10;
+      let temp = Math.round(magic_total_amount * 10);
+      let total_digits = 0;
+      while (temp > 0) {
+        total_digits = (temp % 10) + total_digits;
+        temp = Math.floor(temp / 10);
+      }
+      return magic_total_amount + 0.01 * (total_digits % 10);
+    }
+
+    function steven_tip(pretax, tax) {
+      let tip = steven_paymeal(pretax, tax) - pretax - tax;
+      return Math.round(tip * 100) / 100;
+    }
+
+    // State Variables
+    let currentMode = 'steven'; // 'steven' or 'standard'
+    let standardRate = 18; // Default 18%
+    let peopleCount = 1;
+
+    // Elements
+    const pretaxInput = document.getElementById('pretax');
+    const taxInput = document.getElementById('tax');
+    const tipDisplay = document.getElementById('tip');
+    const totalDisplay = document.getElementById('total');
+    const displayPretax = document.getElementById('display-pretax');
+    const displayTax = document.getElementById('display-tax');
+    const tipRateLabel = document.getElementById('tip-rate-label');
+    const peopleCountDisplay = document.getElementById('people-count');
+    const perPersonBox = document.getElementById('per-person-box');
+    const perPersonAmountDisplay = document.getElementById('per-person-amount');
+
+    function calculate() {
+      const pretaxVal = parseFloat(pretaxInput.value) || 0;
+      const taxVal = parseFloat(taxInput.value) || 0;
+
+      let calcTotal = 0;
+      let calcTip = 0;
+
+      if (currentMode === 'steven') {
+        calcTotal = steven_paymeal(pretaxVal, taxVal);
+        calcTip = steven_tip(pretaxVal, taxVal);
+        const approxPct = pretaxVal > 0 ? ((calcTip / pretaxVal) * 100).toFixed(1) : "15";
+        tipRateLabel.textContent = `Steven 算法 (~${approxPct}%)`;
+      } else {
+        calcTip = Math.round((pretaxVal * (standardRate / 100)) * 100) / 100;
+        calcTotal = Math.round((pretaxVal + taxVal + calcTip) * 100) / 100;
+        tipRateLabel.textContent = `标准比例 (${standardRate}%)`;
+      }
+
+      // Update UI
+      displayPretax.textContent = `$${pretaxVal.toFixed(2)}`;
+      displayTax.textContent = `$${taxVal.toFixed(2)}`;
+      tipDisplay.textContent = `$${calcTip.toFixed(2)}`;
+      totalDisplay.textContent = `$${calcTotal.toFixed(2)}`;
+
+      if (peopleCount > 1) {
+        perPersonBox.style.display = 'block';
+        const perPerson = (calcTotal / peopleCount).toFixed(2);
+        perPersonAmountDisplay.textContent = `$${perPerson}`;
+      } else {
+        perPersonBox.style.display = 'none';
+      }
+    }
+
+    function setTipMode(mode) {
+      currentMode = mode;
+      document.getElementById('tab-steven').classList.toggle('active', mode === 'steven');
+      document.getElementById('tab-standard').classList.toggle('active', mode === 'standard');
+      document.getElementById('standard-options').style.display = mode === 'standard' ? 'block' : 'none';
+      calculate();
+    }
+
+    function selectPreset(rate) {
+      standardRate = rate;
+      const btns = document.querySelectorAll('.preset-btn');
+      btns.forEach(btn => {
+        btn.classList.toggle('active', btn.textContent.includes(rate + '%'));
+      });
+      calculate();
+    }
+
+    function updatePeople(delta) {
+      peopleCount = Math.max(1, peopleCount + delta);
+      peopleCountDisplay.textContent = peopleCount;
+      calculate();
+    }
+
+    function onCalculateClick() {
+      calculate();
+      
+      // Copy summary to clipboard
+      const pretaxVal = (parseFloat(pretaxInput.value) || 0).toFixed(2);
+      const taxVal = (parseFloat(taxInput.value) || 0).toFixed(2);
+      const tipVal = tipDisplay.textContent;
+      const totalVal = totalDisplay.textContent;
+      const modeText = currentMode === 'steven' ? "Steven 魔法算法" : `${standardRate}% 标准比例`;
+      
+      let copyText = `🧾 小费计算明细 (${modeText}):\n`;
+      copyText += `税前: $${pretaxVal}\n`;
+      copyText += `税费: $${taxVal}\n`;
+      copyText += `小费: ${tipVal}\n`;
+      copyText += `总计: ${totalVal}\n`;
+      if (peopleCount > 1) {
+        copyText += `每人分摊 (${peopleCount}人): ${perPersonAmountDisplay.textContent}\n`;
+      }
+
+      navigator.clipboard.writeText(copyText).then(() => {
+        showToast();
+      }).catch(() => {
+        showToast("计算已更新！");
+      });
+    }
+
+    function showToast(msg = "已复制账单结果到剪贴板！") {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2500);
+    }
+
+    // Auto update on input
+    pretaxInput.addEventListener('input', calculate);
+    taxInput.addEventListener('input', calculate);
+
+    // Initial calculation
+    calculate();
+  </script>
+</body>
+</html>
