@@ -1,6 +1,6 @@
-# Steven's Smart Tip Calculator
+# Smart Tip Calculator
 
-A lightweight, modern web tip calculator featuring **Steven's Magic Tip Algorithm**, split-bill support, and one-click receipt copy.
+A lightweight, modern web tip calculator featuring **Magic Tip Algorithm**, split-bill support, and one-click receipt copy.
 
 🔗 **Live App**: [https://tip.tingtingz.net](https://tip.tingtingz.net)
 
@@ -8,7 +8,7 @@ A lightweight, modern web tip calculator featuring **Steven's Magic Tip Algorith
 
 ## ⚡ Highlights
 
-- **🪄 Steven's Magic Tip Algorithm**: Smart checksum-based tip calculation.
+- **🪄Magic Tip Algorithm**: Smart checksum-based tip calculation.
 - **📊 Standard Tip Presets**: Quick options for 15%, 18%, 20%, and 25%.
 - **👥 Bill Splitting**: Real-time per-person share calculation.
 - **📋 One-Click Copy**: Instantly copy the bill breakdown to clipboard.
@@ -17,7 +17,7 @@ A lightweight, modern web tip calculator featuring **Steven's Magic Tip Algorith
 
 ---
 
-## 🧮 Steven's Algorithm
+## 🧮 Algorithm
 
 ```javascript
 function paymeal(pretax, tax) {
